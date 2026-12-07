@@ -15,6 +15,22 @@ The notebook uses the original 200× PNGs for all four scenarios and resizes ima
 
 The [preview archive](dataset/breakhis-200x-preview.zip) contains 224 × 224 lossy JPEGs for browsing and a manifest with source filenames and patient identifiers. Use the original PNGs for classifier training, GAN training, evaluation, and XAI.
 
+### BreaKHis 200× image previews
+
+One H&E-stained image per subtype from the preview archive.
+
+**Benign**
+
+| Adenosis | Fibroadenoma | Phyllodes tumor | Tubular adenoma |
+| --- | --- | --- | --- |
+| <img src="asset/adenosis.jpg" width="150" alt="BreaKHis 200× adenosis"> | <img src="asset/fibroadenoma.jpg" width="150" alt="BreaKHis 200× fibroadenoma"> | <img src="asset/phyllodes-tumor.jpg" width="150" alt="BreaKHis 200× phyllodes tumor"> | <img src="asset/tubular-adenoma.jpg" width="150" alt="BreaKHis 200× tubular adenoma"> |
+
+**Malignant**
+
+| Lobular carcinoma | Mucinous carcinoma | Papillary carcinoma |
+| --- | --- | --- |
+| <img src="asset/lobular-carcinoma.jpg" width="150" alt="BreaKHis 200× lobular carcinoma"> | <img src="asset/mucinous-carcinoma.jpg" width="150" alt="BreaKHis 200× mucinous carcinoma"> | <img src="asset/papillary-carcinoma.jpg" width="150" alt="BreaKHis 200× papillary carcinoma"> |
+
 ## Model and oversampling methods
 
 All four scenarios will start with the same ImageNet-pretrained ConvNeXt-Tiny model and use the same training settings.
