@@ -11,6 +11,10 @@ The study will use 1,117 H&E-stained images from the BreaKHis 200× subset. Imag
 - **Benign (623 images)** — adenosis, fibroadenoma, phyllodes tumor, and tubular adenoma.
 - **Malignant (494 images)** — lobular carcinoma, mucinous carcinoma, and papillary carcinoma.
 
+The notebook uses the original 200× PNGs for all four scenarios and resizes images during preprocessing. To use the original subset ZIP, place `BreaKHis-200x-original.zip` in `/content` on Colab or set `BREAKHIS_ORIGINAL_ZIP` to its location. If the subset ZIP is unavailable, the notebook can download the official archive and extract the seven 200× classes. [Dataset source and license](https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-BreakHis/)
+
+The [preview archive](dataset/breakhis-200x-preview.zip) contains 224 × 224 lossy JPEGs for browsing and a manifest with source filenames and patient identifiers. Use the original PNGs for classifier training, GAN training, evaluation, and XAI.
+
 ## Model and oversampling methods
 
 All four scenarios will start with the same ImageNet-pretrained ConvNeXt-Tiny model and use the same training settings.
