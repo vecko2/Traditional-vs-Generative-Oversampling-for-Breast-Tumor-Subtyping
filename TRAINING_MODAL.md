@@ -100,3 +100,27 @@ Hasil model klasik untuk pembanding memakai prediksi dari split ini juga.
 Run ini memakai checkpoint StyleGAN2-ADA tepat 200 kimg dan cGAN 200 epoch
 dari run T4 sebelumnya untuk seed 0. Kedua generator untuk seed 1 dan 2
 dilatih dari awal di A10.
+
+## Model klasik dengan data sintetis GAN
+
+Setelah run klasik dan GPU selesai, unduh artefak keduanya. Run GPU lokal
+perlu memuat `config.json`, `folds.csv`, serta `samples.csv` dan folder `images/`
+di bawah setiap generator. Data sintetis dihasilkan oleh run GPU yang sama.
+
+```bash
+python -m pip install numpy==1.26.4 scikit-learn==1.7.2 mahotas==1.4.18 \
+  joblib==1.6.0 Pillow==13.0.0 matplotlib==3.10.7
+python -m breast_experiment.classical_gan \
+  --data results/source-data \
+  --baseline results/breakhis-classical-local-holdout-v1 \
+  --gan-run results/breakhis-neural-a10-holdout-v1 \
+  --output results/breakhis-classical-gan-224-holdout-v1 --image-size 224
+```
+
+Ekstensi CPU menjalankan SVM, Random Forest, dan k-NN dengan PFTAS serta
+Haralick + histogram RGB. Dengan `--image-size 224`, seluruh citra train dan
+test, termasuk citra sintetis, di-resize ke 224 × 224 memakai interpolasi
+bilinear sebelum ekstraksi fitur. Semua classifier dilatih ulang untuk
+keempat kondisi sampling. Scaler tetap dihitung dari citra latih asli.
+Tanpa opsi ukuran, runner hanya melatih metode GAN dan memakai hasil baseline
+serta Random Oversampling dari run klasik pada ukuran semula.

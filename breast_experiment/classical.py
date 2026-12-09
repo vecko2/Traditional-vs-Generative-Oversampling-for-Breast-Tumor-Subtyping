@@ -1,6 +1,7 @@
 """Compare fixed handcrafted features and classical classifiers on CPU."""
 
 import importlib.metadata
+from functools import partial
 
 import joblib
 import mahotas
@@ -31,12 +32,15 @@ def texture_color(image):
     return np.concatenate([haralick, *color])
 
 
-def extract_features(rows, name):
+def extract_features(rows, name, *, image_size=None):
     extract, dimension = {"pftas": (pftas, 162), "texture_color": (texture_color, 109)}[name]
     features = {}
     for row in rows:
         with Image.open(ROOT / row["image"]) as source:
-            vector = extract(source.convert("RGB"))
+            image = source.convert("RGB")
+            if image_size is not None:
+                image = image.resize((image_size, image_size), Image.Resampling.BILINEAR)
+            vector = extract(image)
         if vector.shape != (dimension,) or not np.isfinite(vector).all():
             raise ValueError(f"Invalid {name} vector for {row['image']}")
         features[row["image"]] = vector
@@ -69,7 +73,7 @@ def fit_classical(model_name, feature_name, train, test, original, directory, fe
     return model.predict_proba(inputs), "class probability"
 
 
-def run_classical(run, fold, seed, cfg, persist):
+def run_classical(run, fold, seed, cfg, persist, *, synthetic=None, real_features=None):
     directory = run / f"fold-{fold}" / f"seed-{seed}"
     directory.mkdir(parents=True, exist_ok=True)
     original, test = training_split(run, fold, cfg["smoke"])
@@ -80,15 +84,28 @@ def run_classical(run, fold, seed, cfg, persist):
                      for name in ("numpy", "scikit-learn", "mahotas", "joblib", "Pillow")},
     })
     training = {"original": original, "random": random_oversample(original, seed)}
-    selected = [name for name in cfg["scenarios"] if name in CLASSICAL_SCENARIOS
+    scenarios = dict(CLASSICAL_SCENARIOS)
+    for method, rows in (synthetic or {}).items():
+        training[method] = original + rows
+        for name, (model, feature, sampling) in CLASSICAL_SCENARIOS.items():
+            if sampling == "original":
+                scenarios[f"{name.removesuffix('_original')}_{method}"] = (model, feature, method)
+    selected = [name for name in cfg["scenarios"] if name in scenarios
                 and not (directory / name / "complete.json").is_file()]
-    for feature_name in sorted({CLASSICAL_SCENARIOS[name][1] for name in selected}):
-        features = extract_features(original + test, feature_name)
+    image_size = cfg.get("feature_image_size")
+    extract = partial(extract_features, image_size=image_size) if image_size else extract_features
+    for feature_name in sorted({scenarios[name][1] for name in selected}):
+        features = (dict(real_features[feature_name]) if real_features is not None
+                    else extract(original + test, feature_name))
+        added = [row for method in sorted({scenarios[name][2] for name in selected})
+                 for row in (synthetic or {}).get(method, ())]
+        if added:
+            features.update(extract(added, feature_name))
         scaler = StandardScaler().fit([features[row["image"]] for row in original])
         np.savez_compressed(directory / f"{feature_name}.npz", images=np.array(list(features)),
                             features=np.stack(list(features.values())))
         for scenario in selected:
-            model_name, feature, sampling = CLASSICAL_SCENARIOS[scenario]
+            model_name, feature, sampling = scenarios[scenario]
             if feature != feature_name:
                 continue
             target = directory / scenario

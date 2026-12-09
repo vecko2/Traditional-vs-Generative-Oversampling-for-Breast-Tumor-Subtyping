@@ -191,7 +191,7 @@ def bootstrap(left, right, repeats=2000):
     return output
 
 
-def summarize(run, pairs_done):
+def summarize(run, pairs_done, comparison_pairs=PAIRS):
     summary = run / "summary"
     summary.mkdir(exist_ok=True)
     scenarios = defaultdict(list)
@@ -234,7 +234,7 @@ def summarize(run, pairs_done):
     write_csv(summary / "metrics_by_scenario.csv", aggregate)
 
     comparisons = []
-    for baseline, treatment in PAIRS:
+    for baseline, treatment in comparison_pairs:
         if baseline in scenarios and treatment in scenarios:
             comparisons.append({"baseline": baseline, "treatment": treatment,
                                 **bootstrap(scenarios[baseline], scenarios[treatment])})

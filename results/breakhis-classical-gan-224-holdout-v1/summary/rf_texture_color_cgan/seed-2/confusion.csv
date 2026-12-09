@@ -1,0 +1,8 @@
+actual,adenosis,fibroadenoma,phyllodes_tumor,tubular_adenoma,lobular_carcinoma,mucinous_carcinoma,papillary_carcinoma
+adenosis,12,15,3,1,0,0,1
+fibroadenoma,2,25,8,16,2,18,1
+phyllodes_tumor,1,28,0,0,3,1,19
+tubular_adenoma,7,1,2,22,0,0,1
+lobular_carcinoma,0,0,0,0,15,3,0
+mucinous_carcinoma,0,18,9,8,2,23,8
+papillary_carcinoma,0,2,0,0,1,1,15
