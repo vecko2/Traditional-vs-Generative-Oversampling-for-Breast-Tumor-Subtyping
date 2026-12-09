@@ -84,6 +84,23 @@ In the 128→224 run, cGAN also led ConvNeXt accuracy (+1.70 pp), but all three 
 
 ![ConvNeXt metrics across four oversampling conditions](reports/breakhis-256-224/convnext-metrics.png)
 
+### Classical Machine Learning (24 combinations at 224 × 224)
+
+All 24 combinations (SVM RBF, Random Forest, k-NN × PFTAS, Haralick + RGB × No oversampling, ROS, cGAN, StyleGAN2-ADA; 72 fits per run across 3 seeds) were evaluated after resizing training and test images to 224 × 224.
+
+| Experiment | Best combination | Mean accuracy | Mean macro-F1 | Mean macro-AUC |
+| --- | --- | ---: | ---: | ---: |
+| 256→224 (overall best) | Random Forest + Haralick/RGB (No oversampling) | **43.42% ± 1.04** | **0.444 ± 0.012** | 0.748 ± 0.008 |
+| 256→224 (best AUC) | Random Forest + Haralick/RGB + cGAN | 35.94% ± 0.80 | 0.393 ± 0.020 | **0.752 ± 0.013** |
+| 256→224 (best SVM) | SVM + PFTAS + cGAN | 35.7% ± 1.6 | 0.353 ± 0.016 | 0.642 ± 0.019 |
+| 256→224 (best k-NN) | k-NN + PFTAS + cGAN | 33.1% ± 0.5 | 0.314 ± 0.005 | 0.636 ± 0.003 |
+| 128→224 (best RF + GAN) | Random Forest + Haralick/RGB + StyleGAN2-ADA | 40.59% ± 2.55 | 0.441 ± 0.024 | **0.767 ± 0.006** |
+| Native size baseline | Random Forest + Haralick/RGB (No oversampling) | 41.16% ± 1.18 | 0.422 ± 0.010 | 0.751 ± 0.007 |
+
+Across both 224 × 224 classical runs, Random Forest with Haralick + RGB histograms and no oversampling achieved the highest accuracy and macro-F1, and paired patient bootstrap 95% intervals for GAN vs. baseline crossed zero across all 24 combinations. ConvNeXt-Tiny (+ cGAN) outperformed the best classical classifier by more than 5 percentage points.
+
+![Classical ML accuracy across 24 combinations (256→224)](reports/breakhis-256-224/classical-accuracy.png)
+
 ## Training on Modal
 
 [Modal training and output guide](TRAINING_MODAL.md) covers the patient holdout, training, result downloads, and AOI scoring. [Research papers and source links](papers/README.md) and the [experiment methods](catatan-metode-eksperimen.md) are stored in this repository.
