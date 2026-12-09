@@ -110,6 +110,13 @@ The 256→224 ConvNeXt run generated **300 XAI panels** (and the 128→224 run i
 | cGAN (256×256) | Papillary carcinoma | ![cGAN papillary carcinoma XAI example](reports/breakhis-256-224/xai-examples/cgan-papillary_carcinoma-017.png) |
 | StyleGAN2-ADA (256×256) | Mucinous carcinoma | ![StyleGAN2-ADA mucinous carcinoma XAI example](reports/breakhis-256-224/xai-examples/stylegan-mucinous_carcinoma-023.png) |
 
+## Artifacts and repository index
+
+- [256→224 full report, plots, and XAI examples](reports/breakhis-256-224/README.md) · [24 classical combinations table (256→224)](reports/breakhis-256-224/metrics-classical.md)
+- [128→224 classical ML report](reports/breakhis-classical-128-to-224/README.md) · [128→224 results overview](results/README.md)
+- [Evaluation notebook](penilaian-breakhis.ipynb)
+- **Excluded incomplete runs:** Additional `ResNet50`, `Swin-T`, and `ViT-B/16` Modal runs (`breakhis-256-resnet50-swin-seeds012-v1`, `breakhis-256-vit-honey-seeds012-v1`) stopped before completing 25 epochs when the workspace was deactivated on 9 December 2026 and are excluded from all comparison tables.
+
 ## Training on Modal
 
 [Modal training and output guide](TRAINING_MODAL.md) covers the patient holdout, training, result downloads, and AOI scoring. [Research papers and source links](papers/README.md) and the [experiment methods](catatan-metode-eksperimen.md) are stored in this repository.
