@@ -1,6 +1,5 @@
 # Metode eksperimen dan rujukan
 
-Rancangan ini menggunakan 1.117 citra PNG asli BreaKHis 200× untuk tujuh subtipe dengan satu split tetap yang dikelompokkan berdasarkan ID pasien (31 pasien train, 13 pasien test). Eksperimen ConvNeXt dan pembanding ResViT memakai tiga seed pelatihan pada split yang sama. Citra uji asli dan daftar pasien uji sama untuk semua metode. [Manifest BreaKHis 200×](results/breakhis-neural-a10-holdout-v1/folds.csv)
 
 ## Pembanding machine learning tradisional
 
@@ -17,11 +16,9 @@ Latih setiap pasangan classifier dan fitur pada data asli serta Random Oversampl
 | --- | --- | --- |
 | ConvNeXt-Tiny | Asli, Random Oversampling, cGAN, StyleGAN2-ADA kondisional | Bandingkan strategi oversampling dengan classifier tetap. |
 | SVM RBF, Random Forest, k-NN | Dua set fitur, masing-masing diuji dengan data asli dan Random Oversampling | Ukur efek fitur, classifier, dan oversampling dalam 12 skenario. |
-| Adaptasi ResViT-GANNet | Asli, StyleGAN2-ADA kondisional | Ukur efek data sintetis pada arsitektur rujukan. Gunakan citra sintetis yang sama dengan ConvNeXt untuk fold dan seed yang sama agar perbandingan arsitekturnya sepadan. |
 
 Gunakan target kelas terbesar pada bagian train untuk ketiga strategi oversampling. Untuk cGAN dan StyleGAN2-ADA, latih generator hanya di bagian train. Rancangan awal memakai resolusi sintetis 128×128 untuk keduanya agar resolusi output sama dalam perbandingan generatif. Zhou dkk. menghasilkan 100 citra per kelas pada 1024×1024 di BACH. Di proyek ini, jumlah tambahan mengikuti kekurangan tiap kelas pada BreaKHis. [Zhou dkk., bagian Data generation module](https://pmc.ncbi.nlm.nih.gov/articles/PMC12482568/), [Karras dkk., 2020](https://proceedings.neurips.cc/paper_files/paper/2020/hash/8d30aa96e72440759f74bd2306c1fa3d-Abstract.html), [Implementasi resmi StyleGAN2-ADA PyTorch](https://github.com/NVlabs/stylegan2-ada-pytorch)
 
-Untuk pembanding arsitektur, gunakan ResNet-50 dengan SE dan ViT yang berjalan paralel, lalu gabungkan fiturnya melalui TAMA. Pasangan tanpa/dengan data sintetis mengikuti logika ablation Tabel 13, yang dilaporkan pada BACH. Angka BreakHis di paper memakai delapan kelas, empat pembesaran, dan lima fold per pasien. Percobaan ini memakai tujuh kelas pada 200× dengan satu split pasien. Perlakukan model sebagai adaptasi. Paper menyatakan kode dapat diminta dari penulis korespondensi. [Zhou dkk., bagian Model architecture, Tabel 11 dan 13, serta Data availability](https://pmc.ncbi.nlm.nih.gov/articles/PMC12482568/)
 
 ## Evaluasi
 

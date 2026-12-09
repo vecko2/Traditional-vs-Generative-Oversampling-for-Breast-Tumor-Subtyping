@@ -40,9 +40,8 @@ modal run --detach modal_train.py::main --run-id breakhis-holdout-reproduction-v
 | --- | --- |
 | ConvNeXt-Tiny | Asli, Random Oversampling, cGAN, StyleGAN2-ADA |
 | SVM RBF, Random Forest, dan k-NN | PFTAS atau Haralick + histogram RGB. Setiap kombinasi memakai data asli dan Random Oversampling. |
-| Adaptasi ResViT | Asli, StyleGAN2-ADA |
 
-Default per job memakai satu NVIDIA A10, 4 vCPU, dan 16 GiB RAM. Pelatihan classifier memakai FP16 dengan GradScaler, batch 8, dan 25 epoch. Anggaran cGAN adalah 200 epoch dan StyleGAN2-ADA 200 kimg pada run holdout. Kedua GAN menghasilkan citra 128×128. ConvNeXt dan ResViT diinisialisasi dengan bobot ImageNet untuk backbone. ResViT mengimplementasikan ResNet-50 + SE, ViT dengan token CLS dari layer 6/9/12, dan dua tahap attention pada token antarcabang. Desain token, resize input, resolusi GAN, dan anggaran StyleGAN2-ADA adalah adaptasi eksperimen. Kode dari Zhou dkk. disebut tersedia lewat permintaan kepada penulis.
+Default per job memakai satu NVIDIA A10, 4 vCPU, dan 16 GiB RAM. Pelatihan classifier memakai FP16 dengan GradScaler, batch 8, dan 25 epoch. Anggaran cGAN adalah 200 epoch dan StyleGAN2-ADA 200 kimg pada run holdout. Kedua GAN menghasilkan citra 128×128. ConvNeXt-Tiny diinisialisasi dengan bobot ImageNet. Resize input, resolusi GAN, dan anggaran StyleGAN2-ADA adalah adaptasi eksperimen.
 
 PFTAS menghasilkan 162 fitur dari tiga kanal RGB. Set fitur kedua menggabungkan 13 fitur Haralick dengan 96 bin histogram RGB, total 109 fitur. Scaler dan gamma SVM dihitung dari fitur train asli setiap fold dan dipakai pada kedua skenario sampling. SVM melaporkan skor keputusan untuk ROC-AUC. Random Forest dan k-NN melaporkan probabilitas kelas, sementara classifier neural melaporkan softmax. Pada skenario oversampling, angka target tiap kelas mengikuti jumlah kelas terbesar di train fold. Saat menjalankan lebih dari satu classifier pada sampel GAN yang sama, pipeline memakai himpunan citra sintetis yang sama untuk fold dan seed tersebut. Jumlah epoch dan ukuran batch dijaga sama. Skenario oversampling memproses lebih banyak batch daripada baseline, dan jumlah update dicatat di log.
 
@@ -81,7 +80,7 @@ Rujukan penggunaan CLI, fungsi GPU, dan penyimpanan [Modal GPU](https://modal.co
 ## Verifikasi lokal
 
 - Pembagian ulang dari manifest menghasilkan test fold berisi 294, 385, dan 438 citra. Ketiganya memuat tujuh kelas dengan pasien terpisah dari train.
-- Uji CPU memeriksa training ConvNeXt satu epoch dan pemuatan checkpoint, forward ResViT, forward/backward cGAN 64×64 dan 128×128, serta ekstraksi PFTAS dan fitting SVM pada data uji buatan.
+- Uji CPU memeriksa training ConvNeXt satu epoch dan pemuatan checkpoint, forward/backward cGAN 64×64 dan 128×128, serta ekstraksi PFTAS dan fitting SVM pada data uji buatan.
 - Uji CPU tambahan menjalankan seluruh 12 skenario klasik pada sampel preview, memeriksa keluaran prediksi, dan mengulang job untuk memastikan skenario yang selesai dilewati.
 - Uji keluaran memeriksa plot ROC, confusion matrix, bootstrap berpasangan, file Grad-CAM dan Score-CAM, serta penghitungan ulang AOI.
 - CLI StyleGAN2-ADA resmi menerima dataset kondisional 128×128 melalui dry run. Uji CPU juga memeriksa gradien orde kedua untuk transformasi geometris ADA setelah penyesuaian ke PyTorch 2.5.

@@ -8,12 +8,9 @@ Evaluasi memakai satu split tetap untuk semua skenario dan seed 0, 1, dan 2. Dat
 | ConvNeXt + Random Oversampling | 46,15% | 0,452 | 0,791 |
 | ConvNeXt + cGAN | 48,75% | 0,479 | 0,793 |
 | ConvNeXt + StyleGAN2-ADA | 47,28% | 0,469 | 0,791 |
-| ResViT, tanpa oversampling | 49,09% | 0,515 | 0,800 |
-| ResViT + StyleGAN2-ADA | 46,49% | 0,469 | 0,794 |
 
 cGAN memberi akurasi rata-rata tertinggi pada ConvNeXt, dengan selisih **+1,70 poin persentase** dari baseline (CI 95% −1,74 hingga +5,33 poin). Ketiga perbandingan oversampling ConvNeXt terhadap baseline memiliki interval yang mencakup nol. Random Forest dengan Haralick dan histogram RGB tanpa oversampling memberi hasil klasik tertinggi pada split ini (akurasi 41,16%, macro-F1 0,422).
 
-Run ini memakai adaptasi ResViT dan StyleGAN2-ADA 128 × 128 dengan anggaran 200 kimg. Paper ResViT-GANNet melaporkan 3.000 kimg pada bagian pembangkitan citra BACH dan menguji BreakHis dengan protokol berbeda. Angka di atas mengukur perbandingan internal pada split ini. [Paper rujukan](https://doi.org/10.1186/s12880-025-01940-6)
 
 ## Berkas hasil
 

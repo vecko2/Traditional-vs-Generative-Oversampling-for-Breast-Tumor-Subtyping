@@ -40,9 +40,9 @@ All four scenarios start with the same ImageNet-pretrained ConvNeXt-Tiny model a
 | No oversampling | Real images with their original class distribution |
 | Random Oversampling | Extra copies of real images from classes with fewer samples |
 | cGAN | Real images plus synthetic images generated for specific tumor subtypes |
-| StyleGAN2-ADA | Real images plus synthetic images generated using the GAN method from ResViT-GANNet |
+| StyleGAN2-ADA | Real images plus synthetic images generated using StyleGAN2-ADA |
 
-All oversampling methods use the same target count per class. The classical comparison tests SVM, Random Forest, and k-NN with PFTAS or Haralick + RGB histograms, each with original data and Random Oversampling. [ResViT-GANNet paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC12482568/)
+All oversampling methods use the same target count per class. The classical comparison tests SVM, Random Forest, and k-NN with PFTAS or Haralick + RGB histograms, each with original data and Random Oversampling.
 
 ## Evaluation
 
