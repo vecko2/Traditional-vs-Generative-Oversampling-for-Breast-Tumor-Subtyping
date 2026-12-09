@@ -42,13 +42,13 @@ All four scenarios start with the same ImageNet-pretrained ConvNeXt-Tiny model a
 | cGAN | Real images plus synthetic images generated for specific tumor subtypes |
 | StyleGAN2-ADA | Real images plus synthetic images generated using StyleGAN2-ADA |
 
-All oversampling methods use the same target count per class. The classical comparison tests SVM, Random Forest, and k-NN with PFTAS or Haralick + RGB histograms, each with original data and Random Oversampling.
+All oversampling methods use the same target count per class (192 training images per subtype, adding 521 samples to the original 823 training images). Two GAN generation resolutions were trained and evaluated in this repository: an initial **128 × 128** run and the latest **256 × 256** run (with ConvNeXt-Tiny training on 224 × 224 crops). The classical comparison tests SVM (RBF, C=5), Random Forest (300 trees), and k-NN (k=5, distance-weighted) with PFTAS (162 features) or Haralick + RGB histograms (109 features) across **all four** sampling conditions (24 combinations total) at 224 × 224 resolution.
 
 ## Evaluation
 
-- **Data split.** Use one fixed patient holdout with 823 training images from 31 patients and 294 test images from 13 patients. All three training seeds (0, 1, 2) use this split. Oversampling is applied only to training images.
-- **Performance.** Compare accuracy, macro F1, ROC AUC, per-class precision and recall, and confusion matrices. Report accuracy differences from the baseline with 95% confidence intervals based on patient-level resampling.
-- **Heatmaps.** Apply Grad-CAM and Score-CAM to the same real test images across all four models and to separate synthetic samples from both GANs. If expert annotations are available, measure how often the heatmap peak falls inside the marked tumor region.
+- **Data split.** Use one fixed patient holdout (`fold-1`) with 823 training images from 31 patients and 294 test images from 13 unseen patients. All three training seeds (0, 1, 2) use this exact split. Oversampling is applied only to training images; test evaluation uses only original PNGs.
+- **Performance.** Compare accuracy, macro F1, macro ROC AUC, per-class precision/recall/F1, and confusion matrices. Report paired patient-level bootstrap 95% confidence intervals (2,000 resamples) against the unbalanced baseline.
+- **Heatmaps.** Apply Grad-CAM and Score-CAM to real test images across all four ConvNeXt scenarios and to separate synthetic samples from cGAN and StyleGAN2-ADA. Because expert tumor region masks (AOI) are unavailable (`0` annotated panels), XAI interpretation is limited to qualitative visual inspection.
 
 ## Latest 256→224 experiment
 
