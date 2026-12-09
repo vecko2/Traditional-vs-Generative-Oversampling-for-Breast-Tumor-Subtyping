@@ -101,6 +101,15 @@ Across both 224 × 224 classical runs, Random Forest with Haralick + RGB histogr
 
 ![Classical ML accuracy across 24 combinations (256→224)](reports/breakhis-256-224/classical-accuracy.png)
 
+### Explainability (Grad-CAM and Score-CAM)
+
+The 256→224 ConvNeXt run generated **300 XAI panels** (and the 128→224 run index recorded **450 panels**), each pairing the input image with Grad-CAM and Score-CAM overlays across real test images and synthetic GAN samples. Because BreaKHis does not include tumor-region segmentation masks and no expert histopathologist annotations are available (**0 annotated AOI panels** in both runs), these heatmaps are interpreted qualitatively rather than as clinical proof of tumor localization.
+
+| Sample | Target & predicted class | Grad-CAM & Score-CAM panel |
+| --- | --- | --- |
+| cGAN (256×256) | Papillary carcinoma | ![cGAN papillary carcinoma XAI example](reports/breakhis-256-224/xai-examples/cgan-papillary_carcinoma-017.png) |
+| StyleGAN2-ADA (256×256) | Mucinous carcinoma | ![StyleGAN2-ADA mucinous carcinoma XAI example](reports/breakhis-256-224/xai-examples/stylegan-mucinous_carcinoma-023.png) |
+
 ## Training on Modal
 
 [Modal training and output guide](TRAINING_MODAL.md) covers the patient holdout, training, result downloads, and AOI scoring. [Research papers and source links](papers/README.md) and the [experiment methods](catatan-metode-eksperimen.md) are stored in this repository.
