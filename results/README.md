@@ -26,6 +26,6 @@ Run ini memakai adaptasi ResViT dan StyleGAN2-ADA 128 × 128 dengan anggaran 200
 
 ## XAI
 
-[Indeks XAI](breakhis-neural-a10-holdout-v1/summary/xai_index.csv) mencatat **450 panel**, masing-masing berisi Grad-CAM dan Score-CAM. Panel PNG dan array NPZ tersedia secara lokal di subfolder `fold-1/seed-*/<skenario>/xai/` pada run GPU. [Ringkasan AOI](breakhis-neural-a10-holdout-v1/summary/xai_aoi_summary.csv) mencatat **0 panel beranotasi tumor**. Interpretasi XAI terbatas pada inspeksi visual.
+[Indeks XAI](breakhis-neural-a10-holdout-v1/summary/xai_index.csv) mencatat **450 panel**, masing-masing berisi Grad-CAM dan Score-CAM. Panel PNG, array NPZ, dan indeks per skenario tersedia di [folder XAI seed 0](breakhis-neural-a10-holdout-v1/fold-1/seed-0), [seed 1](breakhis-neural-a10-holdout-v1/fold-1/seed-1), dan [seed 2](breakhis-neural-a10-holdout-v1/fold-1/seed-2). [Ringkasan AOI](breakhis-neural-a10-holdout-v1/summary/xai_aoi_summary.csv) mencatat **0 panel beranotasi tumor**. Interpretasi XAI terbatas pada inspeksi visual.
 
-Data sumber berasal dari [BreaKHis, Spanhol dkk. (2016)](https://doi.org/10.1109/TBME.2015.2496264).
+Citra asli pada panel XAI berasal dari BreaKHis oleh Spanhol, Oliveira, Petitjean, dan Heutte. Panel mengubah ukuran citra dan menambahkan overlay Grad-CAM dan Score-CAM untuk evaluasi riset. [Dataset dan lisensi CC BY 4.0](https://web.inf.ufpr.br/vri/databases/breast-cancer-histopathological-database-BreakHis/) · [Sitasi dataset](https://doi.org/10.1109/TBME.2015.2496264)
