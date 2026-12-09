@@ -13,7 +13,7 @@ from torchvision import transforms
 
 from .data import CLASSES, NEURAL_SCENARIOS, ROOT, label_distribution, random_oversample, training_split, write_csv, write_json
 from .evaluation import predictions, report
-from .generative import atomic_save, generate
+from .generative import atomic_save, generate, requirements
 from .models import classifier
 
 MEAN = (0.485, 0.456, 0.406)
@@ -213,10 +213,25 @@ def run_job(run, fold, seed, cfg, persist):
     synthetic_examples = []
     for method in ("cgan", "stylegan"):
         if any(name.endswith("_" + method) for name in requested):
-            seed_everything(seed)
-            generated, examples = generate(
-                method, original, directory / "generators" / method, cfg, seed, persist
-            )
+            reuse_run = cfg.get("reuse_generators_from")
+            if reuse_run:
+                from .data import read_csv
+
+                source = run.parent / reuse_run / f"fold-{fold}" / f"seed-{seed}" / "generators" / method
+                samples = read_csv(source / "samples.csv")
+                generated = [row for row in samples if row.get("pool") == "images"]
+                examples = ([row for row in samples if row.get("pool") == "xai_images"]
+                            if cfg["xai"] else [])
+                if (len(generated) != sum(requirements(original))
+                        or any(not Path(row["image"]).is_file() for row in generated + examples)):
+                    raise ValueError(f"Incomplete reusable {method} images for fold={fold}, seed={seed}")
+                generated = [{key: value for key, value in row.items() if key != "pool"}
+                             for row in generated]
+            else:
+                seed_everything(seed)
+                generated, examples = generate(
+                    method, original, directory / "generators" / method, cfg, seed, persist
+                )
             training[method] = original + generated
             synthetic_examples.extend(examples)
 

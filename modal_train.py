@@ -55,6 +55,7 @@ app = modal.App("breakhis-oversampling")
 @app.function(image=cpu_image, cpu=2, memory=4096, timeout=7200, max_containers=1,
               volumes={str(DATA): DATA_VOLUME, "/results": RESULT_VOLUME})
 def prepare_run(cfg):
+    import json
     from breast_experiment.data import fold_rows, label_distribution, prepare, read_csv, write_csv, write_json
 
     RESULT_VOLUME.reload()
@@ -63,7 +64,6 @@ def prepare_run(cfg):
     directory.mkdir(parents=True, exist_ok=True)
     metadata = directory / "config.json"
     if metadata.is_file():
-        import json
         if json.loads(metadata.read_text()) != cfg:
             raise ValueError("This run ID already has a different configuration or source. Use a new run ID.")
     else:
@@ -82,6 +82,18 @@ def prepare_run(cfg):
                            "patients": len({row["patient_id"] for row in split}),
                            **label_distribution(split)})
     write_csv(directory / "fold_distribution.csv", counts)
+    source_run = cfg.get("reuse_generators_from")
+    if source_run:
+        source_config = directory.parent / source_run / "config.json"
+        if not source_config.is_file():
+            raise FileNotFoundError(f"Reusable GAN run not found: {source_run}")
+        source_cfg = json.loads(source_config.read_text())
+        if (cfg["gan_resolution"] != source_cfg["gan_resolution"]
+                or cfg["gan_epochs"] != source_cfg["gan_epochs"]
+                or cfg["style_kimg"] != source_cfg["style_kimg"]
+                or set(cfg["folds"]) - set(source_cfg["folds"])
+                or set(cfg["seeds"]) - set(source_cfg["seeds"])):
+            raise ValueError("Reusable GAN run does not match resolution, training budget, fold or seed")
     RESULT_VOLUME.commit()
     return len(rows)
 
@@ -180,7 +192,7 @@ def continue_run(run_id: str, seeds: str = ""):
 def main(run_id: str, seeds: str = "0,1,2", folds: str = "1,2,3", scenarios: str = "all",
          epochs: int = 25, gan_epochs: int = 200, gan_resolution: int = 128,
          style_kimg: int = 400, batch_size: int = 8, xai: bool = True,
-         smoke: bool = False, prepare_only: bool = False):
+         smoke: bool = False, prepare_only: bool = False, reuse_generators_from: str = ""):
     """Choose an immutable run ID, then prepare data and run fold/seed jobs."""
     allowed = (*NEURAL_SCENARIOS, *CLASSICAL_SCENARIOS)
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", run_id):
@@ -205,6 +217,10 @@ def main(run_id: str, seeds: str = "0,1,2", folds: str = "1,2,3", scenarios: str
         "batch_size": batch_size, "xai": xai, "smoke": smoke,
         "source_sha256": source_digest.hexdigest(), "stylegan_revision": STYLE_REVISION,
     }
+    if reuse_generators_from:
+        if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}", reuse_generators_from):
+            raise ValueError("Invalid reusable generator run ID")
+        cfg["reuse_generators_from"] = reuse_generators_from
     count = prepare_run.remote(cfg)
     print(f"{count} original PNG images available. Run: {run_id}")
     if prepare_only:
