@@ -50,20 +50,39 @@ All oversampling methods use the same target count per class (192 training image
 - **Performance.** Compare accuracy, macro F1, macro ROC AUC, per-class precision/recall/F1, and confusion matrices. Report paired patient-level bootstrap 95% confidence intervals (2,000 resamples) against the unbalanced baseline.
 - **Heatmaps.** Apply Grad-CAM and Score-CAM to real test images across all four ConvNeXt scenarios and to separate synthetic samples from cGAN and StyleGAN2-ADA. Because expert tumor region masks (AOI) are unavailable (`0` annotated panels), XAI interpretation is limited to qualitative visual inspection.
 
-## Latest 256→224 experiment
+## Results
 
-Synthetic images were generated at 256 × 256. ConvNeXt-Tiny trained on 224 × 224 crops, and classical ML features were extracted after a 224 × 224 resize.
+### ConvNeXt-Tiny (256→224 and 128→224 GAN runs)
 
-| ConvNeXt-Tiny training data | Mean accuracy | Mean macro-F1 | Mean macro-AUC |
-| --- | ---: | ---: | ---: |
-| No oversampling | 47.05% | 0.463 | 0.785 |
-| Random Oversampling | 46.15% | 0.452 | 0.791 |
-| cGAN | **48.64%** | **0.487** | **0.800** |
-| StyleGAN2-ADA | 46.03% | 0.456 | 0.784 |
+All metrics below are mean ± SD across three training seeds (0, 1, 2) on the same 294 held-out test images from 13 unseen patients.
 
-cGAN had the highest ConvNeXt mean accuracy. Its paired patient-bootstrap accuracy difference from the baseline was +1.59 percentage points (95% interval: +0.22 to +3.26); its macro-F1 interval crossed zero. The test split contains 13 patients, so treat the result as exploratory. Classical ML ran 24 classifier-feature-sampling combinations; its highest accuracy was 43.42% from Random Forest with Haralick + RGB histogram features and no oversampling.
+#### Latest 256→224 run (`reports/breakhis-256-224`)
 
-[Full report, plots, XAI examples, and per-seed result artifacts](reports/breakhis-256-224/README.md)
+Synthetic images were generated at 256 × 256 (cGAN: 200 epochs; StyleGAN2-ADA: 100 kimg). ConvNeXt-Tiny trained on 224 × 224 crops for 25 epochs (5 frozen + 20 fine-tuned).
+
+| ConvNeXt-Tiny training data | Mean accuracy | Mean macro-F1 | Mean macro-AUC | Δ accuracy vs. baseline (95% CI) |
+| --- | ---: | ---: | ---: | ---: |
+| No oversampling | 47.05% ± 3.16 | 0.463 ± 0.026 | 0.785 ± 0.002 | — |
+| Random Oversampling | 46.15% ± 1.93 | 0.452 ± 0.022 | 0.791 ± 0.009 | −0.91 pp |
+| cGAN | **48.64% ± 1.56** | **0.487 ± 0.021** | **0.800 ± 0.009** | +1.59 pp (+0.22 to +3.26) |
+| StyleGAN2-ADA | 46.03% ± 1.19 | 0.456 ± 0.016 | 0.784 ± 0.014 | −1.02 pp |
+
+In the 256→224 run, cGAN achieved the highest ConvNeXt mean accuracy (+1.59 percentage points; paired patient bootstrap 95% CI: +0.22 to +3.26), while its macro-F1 difference (+0.024, 95% CI: −0.003 to +0.034) still crossed zero. Because the test split contains only 13 patients, treat the result as exploratory.
+
+#### Initial 128→224 run (`results/breakhis-neural-a10-holdout-v1`)
+
+Synthetic images were generated at 128 × 128 (cGAN: 200 epochs; StyleGAN2-ADA: 200 kimg) and resized to 224 × 224 for ConvNeXt-Tiny.
+
+| ConvNeXt-Tiny training data | Mean accuracy | Mean macro-F1 | Mean macro-AUC | Δ accuracy vs. baseline (95% CI) |
+| --- | ---: | ---: | ---: | ---: |
+| No oversampling | 47.05% ± 3.16 | 0.463 ± 0.026 | 0.785 ± 0.002 | — |
+| Random Oversampling | 46.15% ± 1.93 | 0.452 ± 0.022 | 0.791 ± 0.009 | −0.91 pp (−3.32 to +1.48) |
+| cGAN | **48.75% ± 2.08** | **0.479 ± 0.033** | **0.793 ± 0.012** | +1.70 pp (−1.74 to +5.33) |
+| StyleGAN2-ADA | 47.28% ± 1.89 | 0.469 ± 0.039 | 0.791 ± 0.003 | +0.23 pp (−4.42 to +4.48) |
+
+In the 128→224 run, cGAN also led ConvNeXt accuracy (+1.70 pp), but all three 95% patient-bootstrap intervals against the baseline crossed zero. Across all four ConvNeXt scenarios, the minority subtype `phyllodes_tumor` remained at 0.000 recall/F1.
+
+![ConvNeXt metrics across four oversampling conditions](reports/breakhis-256-224/convnext-metrics.png)
 
 ## Training on Modal
 
