@@ -35,4 +35,4 @@ Citra asli pada panel XAI berasal dari BreaKHis oleh Spanhol, Oliveira, Petitjea
 Sebagai tindak lanjut efek resolusi pada fitur buatan tangan, seluruh 24
 kombinasi model-fitur-sampling dilatih ulang pada 224 × 224. Ini mencakup
 baseline, Random Oversampling, cGAN, dan StyleGAN2-ADA pada tiga classifier
-klasik. [Ringkasan hasil 72 fit](breakhis-classical-gan-224-holdout-v1/README.md)
+klasik. [Ringkasan hasil SVM, Random Forest, dan k-NN untuk keempat kondisi](breakhis-classical-gan-224-holdout-v1/README.md)
