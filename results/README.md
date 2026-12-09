@@ -1,4 +1,4 @@
-# Hasil BreaKHis 200×
+# Hasil run holdout 128×128 sebelumnya
 
 Evaluasi memakai satu split tetap untuk semua skenario dan seed 0, 1, dan 2. Data latih mencakup 823 citra dari 31 pasien dan data uji mencakup 294 citra asli dari 13 pasien. Setiap pasien hanya berada di salah satu partisi. Ada 18 fit classifier GPU (6 skenario) dan 36 fit CPU (12 skenario).
 
@@ -33,3 +33,11 @@ Sebagai tindak lanjut efek resolusi pada fitur buatan tangan, seluruh 24
 kombinasi model-fitur-sampling dilatih ulang pada 224 × 224. Ini mencakup
 baseline, Random Oversampling, cGAN, dan StyleGAN2-ADA pada tiga classifier
 klasik. [Ringkasan hasil SVM, Random Forest, dan k-NN untuk keempat kondisi](breakhis-classical-gan-224-holdout-v1/README.md)
+
+## Eksperimen terbaru 256 → 224
+
+Run terbaru menghasilkan citra cGAN dan StyleGAN2-ADA pada 256 × 256, lalu memakai input classifier 224 × 224. ConvNeXt diuji pada empat kondisi dengan tiga seed; machine learning tradisional mencakup 24 kombinasi classifier, fitur, dan sampling. Laporan, visualisasi, konfigurasi, prediksi, confusion matrix, kurva ROC, serta ringkasan XAI ada di [laporan 256 → 224](../reports/breakhis-256-224/README.md).
+
+Untuk ConvNeXt, cGAN memberi akurasi rata-rata 48,64% dibanding baseline 47,05%. Untuk model klasik, akurasi tertinggi 43,42% berasal dari Random Forest dengan Haralick + histogram RGB tanpa oversampling. Hasil lengkap per seed tersedia di folder artefak laporan.
+
+Run ResNet50, ViT-B/16, dan Swin-T dengan split dan ukuran yang sama berhenti sebelum evaluasi selesai karena workspace Modal dinonaktifkan. Metriknya belum termasuk pada laporan ini; lihat status dan log progres di [laporan 256 → 224](../reports/breakhis-256-224/README.md).

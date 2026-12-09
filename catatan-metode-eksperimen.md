@@ -23,3 +23,15 @@ Gunakan target kelas terbesar pada bagian train untuk ketiga strategi oversampli
 ## Evaluasi
 
 Laporkan akurasi, macro-F1, recall tiap subtipe, dan confusion matrix. Pada pasangan yang ingin dibandingkan, gunakan fold dan seed yang sama. Untuk selisih akurasi, rangkum prediksi uji dari tiga seed pada split yang sama dan gunakan bootstrap berpasangan dengan pasien sebagai unit resampling. Laporkan interval kepercayaan dan variasi antarseed. Gunakan Grad-CAM dan Score-CAM pada citra uji asli yang sama serta sampel sintetis terpisah. Jika penilai menandai area lesi, laporkan proporsi titik terpanas heatmap yang berada di dalam area itu.
+
+## Protokol run terbaru 256 → 224
+
+Run ConvNeXt dan ML klasik terbaru memakai GAN yang menghasilkan citra 256 × 256. Untuk classifier ConvNeXt, citra train di-resize ke 256 lalu di-crop ke 224; citra test di-resize langsung ke 224. Untuk classifier klasik, citra asli dan sintetis di-resize bilinear ke 224 sebelum ekstraksi fitur. Ini menyamakan ukuran input evaluasi sambil mempertahankan output generator 256 × 256.
+
+Konfigurasi yang dipakai adalah satu patient holdout (fold 1), seed pelatihan 0, 1, 2, ConvNeXt-Tiny pretrained 25 epoch, cGAN 200 epoch, dan StyleGAN2-ADA 100 kimg. Setiap metode menambah 521 citra train pada seed tersebut; data uji tetap 294 citra asli dari 13 pasien. Tidak ada oversampling sebelum pembagian pasien.
+
+Hasil run dan visualisasi lengkap tersedia di [laporan 256 → 224](reports/breakhis-256-224/README.md). Klaim hasil perlu mempertimbangkan satu split test kecil; seed mengukur variasi optimisasi pada pasien test yang sama, bukan pengganti validasi silang antarpasien.
+
+XAI ConvNeXt menghitung Grad-CAM dan Score-CAM untuk sampel asli dan sintetis. Karena run saat ini tidak memiliki mask AOI yang cocok, heatmap hanya dilaporkan sebagai contoh kualitatif. Pemeriksaan bahwa area panas benar-benar jatuh pada tumor membutuhkan anotasi lesi yang divalidasi.
+
+ResNet50, ViT-B/16, dan Swin-T sedang ditambahkan pada split, seed, strategi oversampling, resolusi sintetis, dan anggaran classifier yang sama. Hasilnya belum tersedia dan tidak dimasukkan ke ringkasan ConvNeXt/ML sampai tiap skenario selesai.

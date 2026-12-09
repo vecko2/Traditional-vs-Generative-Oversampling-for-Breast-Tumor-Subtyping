@@ -2,6 +2,21 @@
 
 Gunakan entry point [modal_train.py](modal_train.py) dari direktori repo ini. [Indeks paper](papers/README.md) memuat DOI, tautan PDF resmi, dan checksum salinan lokal. [Catatan metode](catatan-metode-eksperimen.md) menjelaskan dasar pemilihan model dan fitur.
 
+## Run terbaru 256 → 224
+
+Run terbaru sudah menyelesaikan ConvNeXt-Tiny dan semua 24 kombinasi machine learning tradisional pada split pasien fold 1, seed 0, 1, dan 2. cGAN dilatih selama 200 epoch dan StyleGAN2-ADA menggunakan anggaran 100 kimg; keduanya menghasilkan citra 256 × 256. ConvNeXt memakai crop train 224 × 224 dan input test 224 × 224. Fitur PFTAS dan Haralick + histogram RGB dihitung setelah resize bilinear ke 224 × 224.
+
+| Run | Status | Isi |
+| --- | --- | --- |
+| `breakhis-convnext-a10-256-parallel-v1` | Selesai | ConvNeXt-Tiny × baseline, Random, cGAN, StyleGAN2-ADA; XAI aktif |
+| `breakhis-classical-gan-256-parallel-v1` | Selesai | SVM, Random Forest, k-NN × dua set fitur × empat kondisi sampling; CPU lokal |
+| `breakhis-256-resnet50-swin-seeds012-v1` | Terhenti | ResNet50 dan Swin-T, tiga seed, empat kondisi; hasil test belum lengkap |
+| `breakhis-256-vit-honey-seeds012-v1` | Terhenti | ViT-B/16, tiga seed, empat kondisi; hasil test belum lengkap |
+
+Kedua aplikasi Modal berhenti pada 9 Desember 2026 karena workspace dinonaktifkan. Log terakhir menunjukkan training masih berlangsung dan belum mencapai 25 epoch; hasil parsialnya tertinggal di volume `breakhis-experiment-results` dan `breakhis-vit-results` pada profil `honeylim3sour`. Karena belum ada evaluasi lengkap, ketiga backbone tambahan belum digabungkan dengan tabel hasil. Run ViT memakai volume hasil terpisah melalui `BREAKHIS_RESULTS_VOLUME=breakhis-vit-results`; kode mendukung nama volume data/hasil yang diatur lewat environment.
+
+Laporan dan hasil terpilih yang sudah disalin dari Modal/lokal ke repo ada di [laporan 256 → 224](reports/breakhis-256-224/README.md). Isinya mencakup konfigurasi, manifest split, ringkasan per seed, prediksi, metrik per kelas, confusion matrix, kurva ROC, bootstrap pasien, grafik, dan contoh XAI. Checkpoint model serta seluruh citra sintetis tetap disimpan di Modal Volume dan tidak masuk ke Git.
+
 ## Dataset dan pembagian pasien
 
 Pipeline menyiapkan 1.117 PNG asli BreaKHis 200× berukuran 700×460 atau 700×456. Ia otomatis mengambil arsip resmi jika volume data belum memiliki dataset. Untuk melewati unduhan arsip penuh, unggah ZIP asli yang digunakan oleh notebook dengan SHA-256 `c55b7c96954d0fb8d0a04e532b846fe3e062efc11ebb1bd685baddc624ef9509`. ZIP preview JPEG di repo dipakai untuk melihat contoh citra.

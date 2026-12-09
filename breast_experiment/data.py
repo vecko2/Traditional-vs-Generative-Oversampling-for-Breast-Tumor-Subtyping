@@ -157,6 +157,9 @@ def random_oversample(rows, seed):
 
 NEURAL_SCENARIOS = (
     "convnext_original", "convnext_random", "convnext_cgan", "convnext_stylegan",
+    "resnet50_original", "resnet50_random", "resnet50_cgan", "resnet50_stylegan",
+    "vit_original", "vit_random", "vit_cgan", "vit_stylegan",
+    "swin_original", "swin_random", "swin_cgan", "swin_stylegan",
     "resvit_original", "resvit_stylegan",
 )
 CLASSICAL_SCENARIOS = {

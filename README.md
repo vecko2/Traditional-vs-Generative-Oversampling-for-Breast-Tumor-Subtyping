@@ -50,19 +50,20 @@ All oversampling methods use the same target count per class. The classical comp
 - **Performance.** Compare accuracy, macro F1, ROC AUC, per-class precision and recall, and confusion matrices. Report accuracy differences from the baseline with 95% confidence intervals based on patient-level resampling.
 - **Heatmaps.** Apply Grad-CAM and Score-CAM to the same real test images across all four models and to separate synthetic samples from both GANs. If expert annotations are available, measure how often the heatmap peak falls inside the marked tumor region.
 
-## Results
+## Latest 256→224 experiment
 
-| ConvNeXt-Tiny training data | Mean accuracy | Mean macro-F1 |
-| --- | ---: | ---: |
-| No oversampling | 47.05% | 0.463 |
-| Random Oversampling | 46.15% | 0.452 |
-| cGAN | 48.75% | 0.479 |
-| StyleGAN2-ADA | 47.28% | 0.469 |
+Synthetic images were generated at 256 × 256. ConvNeXt-Tiny trained on 224 × 224 crops, and classical ML features were extracted after a 224 × 224 resize.
 
-cGAN gave the highest mean accuracy among the four ConvNeXt scenarios. Its
-difference from the baseline was +1.70 percentage points (paired patient bootstrap
-95% CI: −1.74 to +5.33 points). The intervals for all three baseline comparisons
-included zero. [Full results, plots, and artifact index](results/README.md)
+| ConvNeXt-Tiny training data | Mean accuracy | Mean macro-F1 | Mean macro-AUC |
+| --- | ---: | ---: | ---: |
+| No oversampling | 47.05% | 0.463 | 0.785 |
+| Random Oversampling | 46.15% | 0.452 | 0.791 |
+| cGAN | **48.64%** | **0.487** | **0.800** |
+| StyleGAN2-ADA | 46.03% | 0.456 | 0.784 |
+
+cGAN had the highest ConvNeXt mean accuracy. Its paired patient-bootstrap accuracy difference from the baseline was +1.59 percentage points (95% interval: +0.22 to +3.26); its macro-F1 interval crossed zero. The test split contains 13 patients, so treat the result as exploratory. Classical ML ran 24 classifier-feature-sampling combinations; its highest accuracy was 43.42% from Random Forest with Haralick + RGB histogram features and no oversampling.
+
+[Full report, plots, XAI examples, and per-seed result artifacts](reports/breakhis-256-224/README.md)
 
 ## Training on Modal
 

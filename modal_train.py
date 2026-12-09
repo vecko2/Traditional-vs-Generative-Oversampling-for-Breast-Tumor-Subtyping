@@ -2,6 +2,7 @@
 
 import hashlib
 import importlib.metadata
+import os
 import re
 from itertools import product
 from pathlib import Path
@@ -14,8 +15,12 @@ SOURCE = Path(__file__).resolve().parent
 DATA = Path("/dataset")
 RESULTS = Path("/results/runs")
 STYLE_REVISION = "d72cc7d041b42ec8e806021a205ed9349f87c6a4"
-DATA_VOLUME = modal.Volume.from_name("breakhis-original-data", create_if_missing=True)
-RESULT_VOLUME = modal.Volume.from_name("breakhis-experiment-results", create_if_missing=True)
+DATA_VOLUME = modal.Volume.from_name(
+    os.environ.get("BREAKHIS_DATA_VOLUME", "breakhis-original-data"), create_if_missing=True
+)
+RESULT_VOLUME = modal.Volume.from_name(
+    os.environ.get("BREAKHIS_RESULTS_VOLUME", "breakhis-experiment-results"), create_if_missing=True
+)
 
 cpu_image = (
     modal.Image.debian_slim(python_version="3.11")
@@ -82,7 +87,7 @@ def prepare_run(cfg):
 
 
 @app.function(image=gpu_image, gpu="A10", cpu=4, memory=16384, timeout=86400,
-              max_containers=1, volumes={str(DATA): DATA_VOLUME, "/results": RESULT_VOLUME})
+              max_containers=3, volumes={str(DATA): DATA_VOLUME, "/results": RESULT_VOLUME})
 def train_one(cfg, fold, seed):
     import torch
     from breast_experiment.data import write_json
@@ -120,6 +125,15 @@ def aggregate(run_id, completed):
     RESULT_VOLUME.commit()
 
 
+@app.function(image=cpu_image, cpu=1, memory=2048, timeout=600,
+              volumes={"/results": RESULT_VOLUME})
+def read_run_config(run_id):
+    import json
+
+    RESULT_VOLUME.reload()
+    return json.loads((RESULTS / run_id / "config.json").read_text())
+
+
 @app.function(image=cpu_image, cpu=2, memory=4096, timeout=3600,
               volumes={str(DATA): DATA_VOLUME, "/results": RESULT_VOLUME})
 def evaluate_aoi(run_id):
@@ -147,6 +161,22 @@ def score_aoi(run_id: str):
 
 
 @app.local_entrypoint()
+def continue_run(run_id: str, seeds: str = ""):
+    """Continue incomplete jobs in an existing run, reusing saved checkpoints."""
+    cfg = read_run_config.remote(run_id)
+    seed_values = cfg["seeds"] if not seeds else sorted({int(value) for value in seeds.split(",")})
+    if set(seed_values) - set(cfg["seeds"]):
+        raise ValueError("Requested seeds are not part of this run")
+    jobs = [(cfg, fold, seed) for fold in cfg["folds"] for seed in seed_values]
+    results = list(train_one.starmap(jobs, return_exceptions=True))
+    failures = [str(result) for result in results if isinstance(result, BaseException)]
+    if failures:
+        raise RuntimeError("Continuation incomplete: " + " | ".join(failures))
+    aggregate.remote(run_id, sorted((fold, seed) for fold in cfg["folds"] for seed in seed_values))
+    print(f"Continued existing run {run_id} for seeds {seed_values}")
+
+
+@app.local_entrypoint()
 def main(run_id: str, seeds: str = "0,1,2", folds: str = "1,2,3", scenarios: str = "all",
          epochs: int = 25, gan_epochs: int = 200, gan_resolution: int = 128,
          style_kimg: int = 400, batch_size: int = 8, xai: bool = True,
@@ -163,8 +193,8 @@ def main(run_id: str, seeds: str = "0,1,2", folds: str = "1,2,3", scenarios: str
         raise ValueError("Use nonnegative 31-bit seeds and fold numbers 1, 2 or 3")
     if set(chosen) - set(allowed):
         raise ValueError(f"Unknown scenario. Available: {', '.join(allowed)}")
-    if min(epochs, gan_epochs, style_kimg, batch_size) < 1 or gan_resolution not in (64, 128):
-        raise ValueError("Training budgets must be positive. Use GAN resolution 64 or 128")
+    if min(epochs, gan_epochs, style_kimg, batch_size) < 1 or gan_resolution not in (64, 128, 256):
+        raise ValueError("Training budgets must be positive. Use GAN resolution 64, 128 or 256")
     source_digest = hashlib.sha256()
     for path in [Path(__file__).resolve(), *sorted((SOURCE / "breast_experiment").glob("*.py"))]:
         source_digest.update(path.read_bytes())

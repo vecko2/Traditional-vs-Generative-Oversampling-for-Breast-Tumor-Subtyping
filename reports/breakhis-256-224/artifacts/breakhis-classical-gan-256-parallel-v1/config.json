@@ -1,0 +1,55 @@
+{
+  "run_id": "breakhis-classical-gan-256-parallel-v1",
+  "scenarios": [
+    "svm_original",
+    "svm_random",
+    "svm_cgan",
+    "svm_stylegan",
+    "svm_texture_color_original",
+    "svm_texture_color_random",
+    "svm_texture_color_cgan",
+    "svm_texture_color_stylegan",
+    "rf_original",
+    "rf_random",
+    "rf_cgan",
+    "rf_stylegan",
+    "rf_texture_color_original",
+    "rf_texture_color_random",
+    "rf_texture_color_cgan",
+    "rf_texture_color_stylegan",
+    "knn_original",
+    "knn_random",
+    "knn_cgan",
+    "knn_stylegan",
+    "knn_texture_color_original",
+    "knn_texture_color_random",
+    "knn_texture_color_cgan",
+    "knn_texture_color_stylegan"
+  ],
+  "folds": [
+    1
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "smoke": false,
+  "split_seed": 2,
+  "data_sha256": "d118014cf8a58f6d1fc4571e55efb523c932c85cfba2fb05627e455fc40bd640",
+  "device": "cpu",
+  "packages": {
+    "numpy": "1.26.4",
+    "scikit-learn": "1.7.2",
+    "Pillow": "13.0.0",
+    "joblib": "1.6.0",
+    "mahotas": "1.4.18",
+    "matplotlib": "3.10.7"
+  },
+  "source_run": "breakhis-classical-local-v1",
+  "baseline_run": "breakhis-classical-local-holdout-v1",
+  "gan_run": "breakhis-convnext-a10-256-parallel-v1",
+  "gan_resolution": 256,
+  "feature_image_size": 224,
+  "feature_interpolation": "bilinear"
+}

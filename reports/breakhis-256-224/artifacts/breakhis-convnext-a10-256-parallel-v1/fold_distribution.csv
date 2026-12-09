@@ -1,0 +1,7 @@
+fold,partition,images,patients,adenosis,fibroadenoma,lobular_carcinoma,mucinous_carcinoma,papillary_carcinoma,phyllodes_tumor,tubular_adenoma
+1,train,823,31,79,192,145,128,116,56,107
+1,test,294,13,32,72,18,68,19,52,33
+2,train,732,29,64,177,133,136,88,66,68
+2,test,385,15,47,87,30,60,47,42,72
+3,train,679,28,79,159,48,128,66,94,105
+3,test,438,16,32,105,115,68,69,14,35

@@ -1,0 +1,24 @@
+{
+  "fold_seed_jobs": [
+    {
+      "fold": 1,
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "seed": 1
+    },
+    {
+      "fold": 1,
+      "seed": 2
+    }
+  ],
+  "scenarios": {
+    "convnext_cgan": 882,
+    "convnext_original": 882,
+    "convnext_random": 882,
+    "convnext_stylegan": 882
+  },
+  "bootstrap_repeats": 2000,
+  "bootstrap_unit": "patient grouped across images and training seeds"
+}

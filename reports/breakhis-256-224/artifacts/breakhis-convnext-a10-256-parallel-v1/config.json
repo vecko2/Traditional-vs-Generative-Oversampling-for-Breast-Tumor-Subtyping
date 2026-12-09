@@ -1,0 +1,26 @@
+{
+  "run_id": "breakhis-convnext-a10-256-parallel-v1",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    1
+  ],
+  "scenarios": [
+    "convnext_original",
+    "convnext_random",
+    "convnext_cgan",
+    "convnext_stylegan"
+  ],
+  "epochs": 25,
+  "gan_epochs": 200,
+  "gan_resolution": 256,
+  "style_kimg": 100,
+  "batch_size": 8,
+  "xai": true,
+  "smoke": false,
+  "source_sha256": "16b48824b000ad08b9c28e390c94da3c55a32aa432a9d03adcb8e0ac9c92865e",
+  "stylegan_revision": "d72cc7d041b42ec8e806021a205ed9349f87c6a4"
+}

@@ -74,7 +74,8 @@ def atomic_save(payload, path):
 
 def train_cgan(rows, directory, cfg, persist):
     resolution = cfg["gan_resolution"]
-    loader = DataLoader(GANDataset(rows, resolution), batch_size=32, shuffle=True, num_workers=2)
+    batch_size = 8 if resolution >= 256 else 32
+    loader = DataLoader(GANDataset(rows, resolution), batch_size=batch_size, shuffle=True, num_workers=2)
     generator = Generator(resolution).cuda()
     discriminator = Discriminator(resolution).cuda()
     loss_fn = nn.BCEWithLogitsLoss()
@@ -130,7 +131,8 @@ def train_cgan(rows, directory, cfg, persist):
 def cgan_images(rows, directory, cfg, seed, persist):
     generator = train_cgan(rows, directory, cfg, persist)
     with torch.inference_mode():
-        for pool, index, paths, rng in sample_batches(rows, directory, cfg, seed, 32):
+        batch_size = 8 if cfg["gan_resolution"] >= 256 else 32
+        for pool, index, paths, rng in sample_batches(rows, directory, cfg, seed, batch_size):
             labels = torch.full((len(paths),), index, device="cuda", dtype=torch.long)
             samples = generator(torch.randn(len(paths), 100, device="cuda", generator=rng), labels)
             for path, sample in zip(paths, samples):
@@ -153,23 +155,45 @@ def stylegan_images(rows, directory, cfg, seed, persist):
         (temporary / "dataset.json").write_text(json.dumps({"labels": labels}))
         training = directory / "training"
         snapshots = sorted(training.glob("*/network-snapshot-*.pkl"))
-        completed = [p for p in snapshots if int(p.stem.rsplit("-", 1)[1]) >= cfg["style_kimg"]]
+        snapshot_kimg = lambda path: int(path.stem.rsplit("-", 1)[1])
+        def total_kimg(path, seen=None):
+            seen = set() if seen is None else seen
+            marker = path.resolve()
+            if marker in seen:
+                raise ValueError(f"Cycle in StyleGAN resume checkpoints: {path}")
+            seen.add(marker)
+            options = path.parent / "training_options.json"
+            resume_pkl = json.loads(options.read_text()).get("resume_pkl") if options.is_file() else None
+            if resume_pkl and resume_pkl != "noresume":
+                resume_path = Path(resume_pkl)
+                if not resume_path.is_file():
+                    raise FileNotFoundError(f"StyleGAN resume checkpoint missing: {resume_path}")
+                return total_kimg(resume_path, seen) + snapshot_kimg(path)
+            return snapshot_kimg(path)
+
+        completed = [p for p in snapshots if total_kimg(p) >= cfg["style_kimg"]]
         if completed:
-            snapshot = completed[-1]
+            snapshot = max(completed, key=lambda p: (total_kimg(p), p.parent.name))
         else:
+            training_batch = 8 if cfg["gan_resolution"] >= 256 else 16
+            latest = max(snapshots, key=lambda p: (total_kimg(p), p.parent.name)) if snapshots else None
+            remaining_kimg = cfg["style_kimg"] - (total_kimg(latest) if latest else 0)
             command = [
                 sys.executable, str(STYLE / "train.py"), f"--outdir={training}",
                 f"--data={temporary}", "--gpus=1", "--cfg=auto", "--cond=1",
-                "--aug=ada", "--metrics=none", f"--kimg={cfg['style_kimg']}",
-                "--batch=16", "--workers=2", f"--seed={seed}",
-                f"--snap={max(1, min(10, cfg['style_kimg'] // 4))}",
+                "--aug=ada", "--metrics=none", f"--kimg={remaining_kimg}",
+                f"--batch={training_batch}", "--workers=2", f"--seed={seed}",
+                f"--snap={max(1, min(10, remaining_kimg // 4))}",
             ]
-            # Run a clean training job after an interrupted fit. NVLabs resume
-            # restores weights only, which would change the configured schedule.
+            if latest:
+                command.append(f"--resume={latest}")
+                print(f"Resuming StyleGAN from {total_kimg(latest)} kimg; training {remaining_kimg} more kimg", flush=True)
+            else:
+                print(f"Training StyleGAN for {remaining_kimg} kimg from scratch", flush=True)
             environment = {**os.environ, "PYTHONPATH": f"{STYLE}:/root"}
             subprocess.run(command, check=True, cwd=STYLE, env=environment)
             snapshot = max(training.glob("*/network-snapshot-*.pkl"),
-                           key=lambda p: (p.parent.name, p.name))
+                           key=lambda p: (total_kimg(p), p.parent.name, snapshot_kimg(p)))
             persist()
         with (directory / "snapshot.txt").open("w") as stream:
             stream.write(str(snapshot.relative_to(directory)) + "\n")
@@ -179,7 +203,8 @@ def stylegan_images(rows, directory, cfg, seed, persist):
         with snapshot.open("rb") as stream:
             generator = legacy.load_network_pkl(stream)["G_ema"].requires_grad_(False).cuda()
         with torch.inference_mode():
-            for pool, index, paths, rng in sample_batches(rows, directory, cfg, seed, 16):
+            batch_size = 8 if cfg["gan_resolution"] >= 256 else 16
+            for pool, index, paths, rng in sample_batches(rows, directory, cfg, seed, batch_size):
                 noise = torch.randn(len(paths), generator.z_dim, device="cuda", generator=rng)
                 condition = torch.zeros(len(paths), generator.c_dim, device="cuda")
                 condition[:, index] = 1
