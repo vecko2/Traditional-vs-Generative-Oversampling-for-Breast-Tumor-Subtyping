@@ -1,0 +1,28 @@
+{
+  "run_id": "breakhis-neural-a10-holdout-v1",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "folds": [
+    1
+  ],
+  "scenarios": [
+    "convnext_original",
+    "convnext_random",
+    "convnext_cgan",
+    "convnext_stylegan",
+    "resvit_original",
+    "resvit_stylegan"
+  ],
+  "epochs": 25,
+  "gan_epochs": 200,
+  "gan_resolution": 128,
+  "style_kimg": 200,
+  "batch_size": 8,
+  "xai": true,
+  "smoke": false,
+  "source_sha256": "bb26c954177ae6e84e02f6d01c750b81ccaf6ba3842f9d361a2c3eabf9b1db80",
+  "stylegan_revision": "d72cc7d041b42ec8e806021a205ed9349f87c6a4"
+}

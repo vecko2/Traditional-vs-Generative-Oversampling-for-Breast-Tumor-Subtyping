@@ -1,0 +1,32 @@
+{
+  "fold_seed_jobs": [
+    {
+      "fold": 1,
+      "seed": 0
+    },
+    {
+      "fold": 1,
+      "seed": 1
+    },
+    {
+      "fold": 1,
+      "seed": 2
+    }
+  ],
+  "scenarios": {
+    "knn_original": 882,
+    "knn_random": 882,
+    "knn_texture_color_original": 882,
+    "knn_texture_color_random": 882,
+    "rf_original": 882,
+    "rf_random": 882,
+    "rf_texture_color_original": 882,
+    "rf_texture_color_random": 882,
+    "svm_original": 882,
+    "svm_random": 882,
+    "svm_texture_color_original": 882,
+    "svm_texture_color_random": 882
+  },
+  "bootstrap_repeats": 2000,
+  "bootstrap_unit": "patient grouped across images and training seeds"
+}

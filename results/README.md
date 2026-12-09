@@ -1,0 +1,31 @@
+# Hasil BreaKHis 200×
+
+Evaluasi memakai satu split tetap untuk semua skenario dan seed 0, 1, dan 2. Data latih mencakup 823 citra dari 31 pasien dan data uji mencakup 294 citra asli dari 13 pasien. Setiap pasien hanya berada di salah satu partisi. Ada 18 fit classifier GPU (6 skenario) dan 36 fit CPU (12 skenario).
+
+| Skenario GPU | Akurasi rata-rata | Macro-F1 rata-rata | Macro-AUC rata-rata |
+| --- | ---: | ---: | ---: |
+| ConvNeXt, tanpa oversampling | 47,05% | 0,463 | 0,785 |
+| ConvNeXt + Random Oversampling | 46,15% | 0,452 | 0,791 |
+| ConvNeXt + cGAN | 48,75% | 0,479 | 0,793 |
+| ConvNeXt + StyleGAN2-ADA | 47,28% | 0,469 | 0,791 |
+| ResViT, tanpa oversampling | 49,09% | 0,515 | 0,800 |
+| ResViT + StyleGAN2-ADA | 46,49% | 0,469 | 0,794 |
+
+cGAN memberi akurasi rata-rata tertinggi pada ConvNeXt, dengan selisih **+1,70 poin persentase** dari baseline (CI 95% −1,74 hingga +5,33 poin). Ketiga perbandingan oversampling ConvNeXt terhadap baseline memiliki interval yang mencakup nol. Random Forest dengan Haralick dan histogram RGB tanpa oversampling memberi hasil klasik tertinggi pada split ini (akurasi 41,16%, macro-F1 0,422).
+
+Run ini memakai adaptasi ResViT dan StyleGAN2-ADA 128 × 128 dengan anggaran 200 kimg. Paper ResViT-GANNet melaporkan 3.000 kimg pada bagian pembangkitan citra BACH dan menguji BreakHis dengan protokol berbeda. Angka di atas mengukur perbandingan internal pada split ini. [Paper rujukan](https://doi.org/10.1186/s12880-025-01940-6)
+
+## Berkas hasil
+
+- [Metrik gabungan CPU dan GPU](breakhis-holdout-combined-metrics.csv)
+- [Ringkasan GPU](breakhis-neural-a10-holdout-v1/summary), [metrik per seed](breakhis-neural-a10-holdout-v1/summary/per_seed.csv), [interval bootstrap GPU](breakhis-neural-a10-holdout-v1/summary/paired_patient_bootstrap.csv)
+- [Ringkasan CPU](breakhis-classical-local-holdout-v1/summary), [metrik per seed](breakhis-classical-local-holdout-v1/summary/per_seed.csv), [interval bootstrap CPU](breakhis-classical-local-holdout-v1/summary/paired_patient_bootstrap.csv)
+- [Konfigurasi GPU](breakhis-neural-a10-holdout-v1/config.json), [manifest pasien](breakhis-neural-a10-holdout-v1/folds.csv), dan [distribusi train/test](breakhis-neural-a10-holdout-v1/fold_distribution.csv)
+- Setiap subfolder skenario dalam ringkasan memuat prediksi per citra, metrik per kelas, confusion matrix, dan kurva ROC per seed.
+- [Run Modal](https://modal.com/apps/lombaaaa/main/ap-wGeNxzeUgbbaIe2R2jHMdv) dan [panduan pengambilan artefak](../TRAINING_MODAL.md#hasil-yang-disimpan) menyediakan akses ke checkpoint dan citra sintetis bagi akun yang memiliki akses Volume.
+
+## XAI
+
+[Indeks XAI](breakhis-neural-a10-holdout-v1/summary/xai_index.csv) mencatat **450 panel**, masing-masing berisi Grad-CAM dan Score-CAM. Panel PNG dan array NPZ tersedia secara lokal di subfolder `fold-1/seed-*/<skenario>/xai/` pada run GPU. [Ringkasan AOI](breakhis-neural-a10-holdout-v1/summary/xai_aoi_summary.csv) mencatat **0 panel beranotasi tumor**. Interpretasi XAI terbatas pada inspeksi visual.
+
+Data sumber berasal dari [BreaKHis, Spanhol dkk. (2016)](https://doi.org/10.1109/TBME.2015.2496264).
